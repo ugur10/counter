@@ -268,6 +268,17 @@ const Desk = (() => {
       return { minimum: min, offer }
     })
   }
+  // Only the signed term contributes to contract value. Renewal is shown separately.
+  function discountTerms(o, years, price) {
+    check(finite(years, 1, 3) && finite(price, 1, o.list))
+    return [false, true].map((recurring) => {
+      const name = years * 12 + ' mo · ' + (recurring ? 'Annual discount' : 'First-year credit')
+      const offer = { ...o, name, costs: [...o.costs], years, recurring, price }
+      const metrics = measure(offer)
+      const prices = metrics.periods.map(period => period.reduce((sum, bill) => sum + bill, 0))
+      return { offer, metrics, prices }
+    })
+  }
   function options(o) {
     const result = []
     // Don't offer less service for the same price on an already viable deal.
@@ -323,6 +334,7 @@ const Desk = (() => {
     installments,
     minimum,
     measure,
+    discountTerms,
     options,
     floors,
     proposal,

@@ -2217,3 +2217,72 @@ footer {
   @keyframes reveal-pane {from {opacity:0;translate:0 6px}}
   @keyframes floor-in {from {clip-path:inset(-6px 100% -6px 0)} to {clip-path:inset(-6px -3px -6px 0)}}
 }
+
+/* Term comparison stays out of the paper proposal. */
+@media screen {
+  #term-study {margin:0 auto 0 16px; font-size:13px}
+  dialog.term-study {width:min(94vw,760px)}
+  .term-study .modalhead {margin-bottom:14px}
+  .term-hero {
+    color:white; background:linear-gradient(120deg,#152350,#213b9a);
+    border-radius:13px; padding:20px 24px; position:relative; isolation:isolate;
+    overflow:hidden; overflow-wrap:anywhere;
+  }
+  .term-hero:before {
+    content:'';position:absolute;inset:0;z-index:-1;
+    background:repeating-radial-gradient(ellipse 40% 110% at 103% 116%,transparent 0 8px,#b5c6ff66 9px,transparent 10px);
+    mask-image:linear-gradient(105deg,transparent 57%,#000);
+  }
+  .term-hero small {color:#b8ccff;font-size:11px}
+  .term-hero h3 {font-size:clamp(34px,5vw,48px);margin:5px 0 6px}
+  .term-hero p {max-width:48ch;color:#e2ebff;font-size:14px}
+  .term-controls {display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:26px}
+  .term-controls label {display:flex;justify-content:space-between;font-size:14px}
+  .term-controls b {color:var(--accent)}
+  .term-buttons {display:flex;gap:4px;background:#e9ecf2;border-radius:11px;padding:4px}
+  .term-period {flex:1;border-radius:8px;font-size:14px;min-height:37px}
+  .term-period[aria-pressed=true] {background:#fff;color:var(--blue);box-shadow:0 1px 5px #14255226}
+  .term-period:hover {color:var(--accent)}
+  .term-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .term-path {background:white;border:1px solid var(--line);border-radius:13px;padding:18px;overflow-wrap:anywhere;--bar:#3456ec}
+  .term-path + .term-path {--bar:#077f71}
+  .term-path h4 {color:var(--bar);font-size:16px;margin:0 0 6px}
+  .term-path>strong {display:block;font-size:clamp(23px,4vw,33px);letter-spacing:-.04em;line-height:1.12;font-weight:615}
+  .term-chart {margin-block:16px;display:grid;gap:8px;font-size:13px}
+  .term-chart>div {display:grid;grid-template-columns:21px 1fr minmax(0,33%);align-items:center;gap:6px}
+  .term-chart b {text-align:right;font-weight:570}
+  .term-chart i {height:12px;background:repeating-linear-gradient(120deg,#ffe3d2 0 3px,#f6b68f 3px 5px);border-radius:3px;overflow:hidden}
+  .term-chart i:before {content:'';display:block;height:100%;background:var(--bar);transform-origin:left;transform:scaleX(var(--paid))}
+  .term-stats dl {margin:0;font-size:14px}
+  .term-stats dl>div {gap:3px 10px;flex-wrap:wrap;padding:6px 0}
+  .term-path .btn {width:100%;margin-top:12px;color:var(--bar);border-color:color-mix(in srgb,var(--bar) 30%,white)}
+  .term-path .btn:enabled:hover {background:var(--bar);color:white}
+  .term-note {font-size:14px;color:#0b6e54}
+  .term-note.below {color:#944424}
+  @media(max-width:670px){
+    .term-controls {grid-template-columns:minmax(0,1fr);gap:8px}
+    .term-hero {padding:15px}
+    .term-grid {gap:8px}
+    .term-path {padding:10px;display:flex;flex-direction:column}
+    .term-path h4 {font-size:clamp(13px,3.6vw,16px)}
+    .term-path>strong {font-size:clamp(19px,5.6vw,27px)}
+    .term-path>small {font-size:12px}
+    .term-chart {gap:9px;margin:11px 0}
+    .term-chart>div {grid-template-columns:auto minmax(0,1fr);gap:3px;font-size:12px}
+    .term-chart i {grid-row:2;grid-column:1/-1;height:7px}
+    .term-stats dl>div {display:grid;gap:0;padding:4px 0;font-size:13px;grid-template-columns:minmax(0,1fr)}
+    .term-stats dt {font-size:12px}
+    .term-stats dd {text-align:left}
+    .term-stats {margin-bottom:10px}
+    .term-path .btn {font-size:13px;white-space:normal;margin-top:auto;padding-inline:3px}
+    .term-note {font-size:13px}
+    .term-hero h3 {font-size:clamp(28px,8vw,38px)}
+    .term-hero p {font-size:13px}
+    .term-study #body {gap:12px}
+    .term-study .modalhead h2 {font-size:21px}
+    #term-study {font-size:12px;margin-left:9px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .term-chart i:before {transition:transform .18s ease-out}
+  }
+}

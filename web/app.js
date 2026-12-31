@@ -266,7 +266,7 @@
     $('#ledger').inert = !ok
     $('#invalid').hidden = ok
     $('#ledger').classList.toggle('stale', !ok)
-    for (const id of ['proposal', 'compare', 'duplicate', 'history']) $('#' + id).disabled = !ok
+    for (const id of ['proposal', 'compare', 'duplicate', 'history', 'term-study']) $('#' + id).disabled = !ok
     if (!ok) {
       $('#print').replaceChildren()
       $('#invalid').textContent = invalid
@@ -653,7 +653,7 @@
       remember(id)
       if (id === 'floor') o.floor = +node.value
       else {
-        o.price = Math.max(1, Math.round((o.list * (1000 - Math.round(10 * node.value))) / 1000))
+        o.price = discountedPrice(o.list, node.value)
         $('#price').value = rawMoney(o.price)
       }
       persist()
@@ -783,6 +783,124 @@
         change(() => (o.costs = costs), 'Onboarding costs updated')
       },
     )
+  }
+  function discountedPrice(list, discount) {
+    return Math.max(1, Math.round(list * (1000 - Math.round(10 * discount)) / 1000))
+  }
+  // Changes stay inside the dialog until an alternative is explicitly added.
+  $('#term-study').onclick = () => {
+    if (invalid) return
+    const o = current()
+    let years = o.years === 1 ? 3 : o.years
+    let price = o.price
+    const hero = el('section', 'term-hero')
+    const delta = el('h3')
+    delta.id = 'discount-delta'
+    const detail = paragraph('')
+    const period = el('small', 'kicker')
+    hero.append(period, delta, detail)
+    const controls = el('div', 'term-controls')
+    const terms = el('div', 'term-buttons')
+    terms.setAttribute('role', 'group')
+    terms.setAttribute('aria-label', 'Preview commitment')
+    for (const n of [1, 2, 3]) {
+      const pick = button(n * 12 + ' mo', () => {
+        years = n
+        update()
+      }, 'term-period')
+      pick.dataset.length = n
+      terms.append(pick)
+    }
+    const preview = el('div')
+    const label = el('label')
+    label.htmlFor = 'trial-discount'
+    const value = el('b')
+    label.append('Discount', value)
+    const slider = el('input')
+    slider.id = label.htmlFor
+    slider.type = 'range'
+    slider.min = 0
+    slider.max = 99.9
+    slider.step = 0.1
+    slider.value = 100 * (1 - price / o.list)
+    slider.oninput = () => {
+      price = discountedPrice(o.list, slider.value)
+      update()
+    }
+    preview.append(label, slider)
+    controls.append(terms, preview)
+    const grid = el('div', 'term-grid')
+    const note = paragraph('', 'term-note')
+    const choices = ['First year only', 'Every year'].map((title, i) => {
+      const card = el('section', 'term-path')
+      const amount = el('strong')
+      const chart = el('div', 'term-chart')
+      const stats = el('div', 'term-stats')
+      const save = button('Add option', () => {
+        const option = Desk.discountTerms(o, years, price)[i].offer
+        if (deal().offers.length >= 12) return full('option')
+        cash = false
+        floors = false
+        add(option)
+      }, 'btn')
+      save.id = i ? 'save-annual' : 'save-once'
+      save.setAttribute('aria-label', 'Add option · ' + title)
+      card.append(el('h4', '', title), amount, el('small', 'muted', 'Contract value'), chart, stats, save)
+      grid.append(card)
+      return { chart, amount, stats, save }
+    })
+    function update() {
+      const paths = Desk.discountTerms(o, years, price)
+      const gap = paths[0].metrics.value - paths[1].metrics.value
+      period.textContent = 'Discount comparison · ' + years * 12 + ' months'
+      delta.textContent = gap ? money(gap) + ' more gross profit' : 'Same contract value'
+      detail.textContent = !paths[0].metrics.credit
+        ? 'At list price there is no discount to carry forward.'
+        : years === 1
+          ? 'Only the renewal price changes. Renewals are excluded from the totals.'
+          : 'Ending the discount after year one protects ' + money(o.list - price) +
+            ' per remaining year. Both options start at ' + money(price) + '.'
+      for (const b of terms.children) b.setAttribute('aria-pressed', +b.dataset.length === years)
+      const pct = 100 * (1 - price / o.list)
+      const display = pct > 99.99 ? '>99.99%' : pct > 0 && pct < .01 ? '<0.01%' : rate(pct)
+      value.textContent = display
+      slider.setAttribute('aria-valuetext', display + ' · ' + money(price))
+      slider.style.setProperty('--at', (100 * slider.value / slider.max) + '%')
+      const first = paths[0].metrics
+      note.classList.toggle('below', !first.ok)
+      note.textContent = 'Year-one margin ' + marginLabel(first, o) + ' · ' +
+        (first.ok ? 'Meets the ' + o.floor + '% floor.' :
+          money(first.floorPrice - price) + ' short of the ' + o.floor + '% floor for both options.')
+      paths.forEach(({ offer, prices, metrics }, i) => {
+        const { chart, amount, stats, save } = choices[i]
+        amount.textContent = money(metrics.value)
+        if (chart.childElementCount !== prices.length) {
+          chart.replaceChildren(...prices.map((_, j) => {
+            const line = el('div')
+            line.append(el('span', '', 'Y' + (j + 1)), el('i'), el('b'))
+            return line
+          }))
+        }
+        prices.forEach((v, j) => {
+          const line = chart.children[j]
+          line.children[1].style.setProperty('--paid', v / o.list)
+          line.lastChild.textContent = money(v)
+        })
+        stats.replaceChildren(dl([
+          ['Gross profit', money(metrics.totalProfit)],
+          ['Discount given', money(o.list * years - metrics.value)],
+          ['Renewal / yr', money(metrics.next)],
+        ]))
+        const same = price === o.price && years === o.years && offer.recurring === o.recurring
+        save.disabled = same
+        save.textContent = same ? 'Current terms' : 'Add option'
+        save.setAttribute('aria-label', save.textContent + ' · ' + (i ? 'Every year' : 'First year only'))
+      })
+    }
+    show('Compare discounts', 'term-study', hero, controls, note, grid)
+    update()
+    hero.setAttribute('aria-live', 'polite')
+    hero.setAttribute('aria-atomic', 'true')
   }
   function contract() {
     const o = current()
