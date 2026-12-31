@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f9f9f6">
+<meta name="description" content="A private deal desk for B2B teams. Compare offers, check your margin and prepare a proposal.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'">
+<title>Counter — Deal desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' fill='%232a45ee'%3E%3Cpath d='M20 1 39 11 20 21 1 11ZM1 16l19 10 19-10v6L20 32 1 22ZM1 26l19 10 19-10v4L20 40 1 30Z'/%3E%3C/svg%3E">
+<style>/*notices*/
+/*styles*/</style>
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="mark" viewBox="0 0 36 36"><path d="M18 1 35 10 18 19 1 10ZM1 14l17 9 17-9v6L18 29 1 20ZM1 24l17 9 17-9v3L18 36 1 27Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="document" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h4"/></symbol>
+ <symbol id="edit" viewBox="0 0 24 24"><path d="M4 16 16 4q1-1 2 0l2 2q1 1 0 2L8 20l-5 1ZM13.5 6.5l4 4"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="split" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></symbol>
+ <symbol id="undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M4 9h10a6 6 0 0 1 0 12h-2"/></symbol>
+ <symbol id="saved" viewBox="0 0 24 24"><path d="M7 19h10a5 5 0 0 0 1-10A7 7 0 0 0 4 10a5 5 0 0 0 3 9Z"/><path d="m9 13 2 2 4-4"/></symbol>
+ <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM4 10h16"/></symbol>
+ <symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+ <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V9M12 20V3M20 20v-6" stroke-width="3.2"/></symbol>
+ <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+ <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+ <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</defs></svg>
+<header><nav class="wrap">
+ <div class="group"><div class="brand"><svg><use href="#mark"/></svg>Counter</div>
+ <button id="deals" class="plain"><svg><use href="#folder"/></svg> Deals <svg><use href="#down"/></svg></button></div>
+ <div class="group"><button id="status" class="muted small" aria-label="Storage and backups"></button>
+ <button id="back" class="icon" title="Undo last change" aria-label="Undo last change" disabled><svg><use href="#undo"/></svg></button>
+ <button id="new" class="btn"><svg><use href="#plus"/></svg>New deal</button></div>
+</nav></header>
+<noscript>Turn on JavaScript to use Counter. The calculations run on this device.</noscript>
+<main class="wrap">
+ <div id="warning" role="alert" hidden></div>
+ <div class="mast">
+  <div><div class="kicker" id="eyebrow"></div>
+  <h1><span id="buyer"></span><button class="icon" id="details" title="Edit deal and private notes" aria-label="Edit deal and private notes"><svg><use href="#edit"/></svg></button></h1></div>
+  <div class="group"><button class="btn" id="compare"><svg><use href="#split"/></svg>Compare</button><button class="btn primary" id="proposal"><svg><use href="#document"/></svg>Proposal</button></div>
+ </div>
+ <button id="ribbon" hidden></button><div class="workspace">
+  <section aria-label="Edit terms" id="terms">
+   <div class="row picker"><button id="versions" aria-label="Switch or manage offers"><span id="version"></span><svg><use href="#down"/></svg></button>
+   <button class="link" id="duplicate"><svg><use href="#copy"/></svg>New option</button></div>
+   <div class="duo">
+    <label>Annual list price<span class="amount"><i></i><input id="list" inputmode="decimal" aria-label="Annual list price"></span></label>
+    <label>Annual service cost<span class="amount"><i></i><input id="cost" inputmode="decimal" aria-label="Annual service cost"></span></label>
+   </div>
+   <div class="row"><label for="discount">Discount</label><div class="rate"><output id="discountVal" for="discount"></output></div></div>
+   <input id="discount" type="range" min="0" max="99.9" step="0.1">
+   <div class="row tickrow" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+   <div class="row priceRow"><label for="price">First-year price</label><span class="amount"><i></i><input id="price" inputmode="decimal" aria-label="First-year price"></span></div>
+   <p id="invalid" role="alert" hidden></p>
+   <div class="row"><span>Onboarding</span><button class="link" id="costs">Edit costs</button></div>
+   <div id="levels" role="group" aria-label="Onboarding service level"></div>
+   <div class="row"><label for="floor">Minimum gross margin</label><output for="floor" id="floorVal"></output></div>
+   <input type="range" id="floor" min="0" max="95" step="1">
+   <div class="row tickrow" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>95%</span></div>
+   <button id="billing" class="row"><span>Contract terms</span><span id="billtext"></span><svg><use href="#down"/></svg></button>
+  </section>
+  <section id="ledger" aria-label="Live economics">
+   <div class="row topline"><div class="kicker" id="metric">Gross profit · Year one</div>
+   <div class="switch"><button id="stackView" aria-pressed="true" aria-label="Breakdown" title="Breakdown"><svg><use href="#stack"/></svg></button><button id="cashView" aria-pressed="false" aria-label="Cash flow" title="Cash flow"><svg><use href="#chart"/></svg></button></div></div>
+   <div class="headline"><h2 id="profit"></h2><span id="badge"></span></div>
+   <div id="visual">
+    <div id="layers"><svg id="art" viewBox="0 0 340 330" aria-hidden="true"></svg>
+    <div id="keys"></div></div>
+    <div id="timeline" hidden></div>
+   </div>
+   <div id="insight"><div aria-live="polite" aria-atomic="true"><h3 id="verdict"></h3><p id="reason"></p></div>
+   <div id="options"></div></div>
+  </section>
+ </div>
+</main>
+<footer class="wrap"><span><svg><use href="#lock"/></svg> Private to this browser</span><button id="guide">Calculations &amp; shortcuts</button></footer>
+<dialog id="dialog" aria-labelledby="title"><div class="row modalhead"><h2 id="title"></h2><button class="icon" aria-label="Close" id="dismiss"><svg><use href="#close"/></svg></button></div><div id="body"></div></dialog>
+<div id="toast" role="status"></div><div id="print"></div>
+<script>/*model*/</script><script>/*art*/</script><script>/*app*/</script>
+</body></html>
