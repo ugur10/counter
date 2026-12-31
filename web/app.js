@@ -1371,6 +1371,131 @@
     )
   }
 
+  // Serialized on its own. No references to deal state or private seller data.
+  function buyerReply() {
+    const find = (s) => document.querySelector(s)
+    const output = find('#response')
+    const copy = find('button')
+    const base = copy.textContent
+    function sizeReply() {
+      output.style.height = 'auto'
+      output.style.height = output.scrollHeight + 'px'
+    }
+    window.addEventListener('resize', sizeReply)
+    function update() {
+      const selected = find('input:checked').closest('article')
+      output.value = [
+        'I’d like to discuss ' + (document.querySelectorAll('article').length > 1
+          ? selected.querySelector('label').textContent : 'your offer') +
+          ' at ' + selected.querySelector('strong').textContent + '.',
+        find('#product').textContent + ' · ' + selected.querySelector('.duration').textContent +
+          ' · ' + selected.querySelector('.scope').textContent + ' onboarding',
+        find('#question').value.trim(),
+        'This is an expression of interest only.',
+      ].filter(Boolean).join('\n\n')
+      sizeReply()
+      copy.textContent = base
+    }
+    document.addEventListener('input', update)
+    window.addEventListener('pageshow', update)
+    update()
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(output.value)
+        copy.textContent = 'Copied'
+      } catch {
+        output.focus()
+        output.select()
+        copy.textContent = 'Selected · copy manually'
+      }
+    }
+  }
+
+  function offerFile(options) {
+    const p = options[0]
+    const doc = document.implementation.createHTMLDocument('Proposal')
+    doc.documentElement.lang = 'en'
+    const charset = el('meta')
+    charset.setAttribute('charset', 'utf-8')
+    const view = el('meta')
+    view.name = 'viewport'
+    view.content = 'width=device-width, initial-scale=1'
+    const policy = el('meta')
+    policy.httpEquiv = 'Content-Security-Policy'
+    policy.content = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    doc.head.prepend(charset, policy, view)
+    doc.head.append(el('style', '', `
+      *{box-sizing:border-box}
+      body{--ink:#162644;--spot:#274fc3;color:var(--ink);background:#f7f6f1;font:16px/1.5 system-ui;max-width:990px;padding:clamp(16px,4vw,50px);margin:auto;overflow-wrap:anywhere}
+      [data-brand=Plum]{--spot:#90355d}[data-brand=Pine]{--spot:#0b7557}[data-brand=Graphite]{--spot:#333b45}
+      header,dl div,.choice{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+      header{border-bottom:2px solid var(--spot);padding-bottom:14px;color:var(--spot);flex-wrap:wrap}
+      h1{font:normal clamp(36px,6vw,68px)/1.05 Georgia,serif;letter-spacing:-.045em;margin:32px 0 15px}
+      main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px;margin:28px 0}
+      article,section{background:white;border-radius:16px;padding:clamp(16px,3vw,30px);min-width:0}
+      article{border:1px solid #d7d8dc;position:relative}
+      article:has(:checked){border-color:var(--spot);box-shadow:0 0 0 2px var(--spot)}
+      label{font-weight:650;display:block}
+      article label{color:var(--spot);cursor:pointer}
+      article label:after{content:'';position:absolute;inset:0}
+      input{accent-color:var(--spot);width:20px;height:20px;margin:0}
+      strong{font-size:clamp(23px,3vw,35px);letter-spacing:-.04em;display:block;margin-top:16px}
+      small,dt,article p{color:#505d72;font-size:14px}
+      dl{font-size:14px;font-variant-numeric:tabular-nums}
+      dl div{border-top:1px solid #e5e6ea;padding:9px 0}
+      dd{text-align:right;margin:0;font-weight:550}
+      article p{margin:0}
+      section{background:#e9eaf0}
+      textarea,button{font:inherit;color:inherit;border:1px solid #acb1be;border-radius:8px;padding:12px}
+      textarea{display:block;resize:vertical;margin:7px 0 18px;width:100%}
+      textarea[readonly]{background:transparent;border:0;padding:0;resize:none;min-height:0;max-height:55vh}
+      button{background:var(--spot);color:white;border:0;padding-inline:24px;cursor:pointer}
+      :focus-visible{outline:3px solid var(--spot);outline-offset:4px}
+      @media(prefers-reduced-motion:no-preference){article{transition:box-shadow .18s,border-color .18s}}
+      @media print{section,input{display:none}body{padding:0;background:white}article{break-inside:avoid}}
+    `))
+    doc.body.dataset.brand = p.brand
+    const header = el('header')
+    header.append(el('b', '', p.seller), el('span', '', p.validUntil ? 'Valid through ' + p.validUntil : 'Proposal'))
+    const main = el('main')
+    const product = paragraph(p.product)
+    product.id = 'product'
+    doc.body.append(header, el('h1', '', 'For ' + p.buyer), product)
+    if (p.message) doc.body.append(paragraph(p.message))
+    if (options.length > 1) doc.body.append(paragraph('Select an option to draft your reply.'))
+    options.forEach((item, i) => {
+      const { rows, total, renewal } = terms(item)
+      const card = el('article')
+      const head = el('div', 'choice')
+      const radio = el('input')
+      radio.type = 'radio'
+      radio.name = 'offer'
+      radio.id = 'offer-' + i
+      radio.defaultChecked = i === 0
+      const label = el('label', '', options.length === 1 ? 'Proposed terms' : 'Option ' + (i ? 'B' : 'A'))
+      label.htmlFor = radio.id
+      head.append(label, radio)
+      const list = dl(rows.slice(1))
+      list.querySelector('dd').className = 'duration'
+      list.querySelectorAll('dd')[1].className = 'scope'
+      card.append(head, el('strong', '', total[1]), el('small', '', total[0]), list, paragraph(renewal))
+      main.append(card)
+    })
+    const response = el('section')
+    response.append(paragraph('Nothing is sent. Copy your reply into an email to continue the conversation.'))
+    for (const [id, title, lines] of [['question', 'Question or change', 2], ['response', 'Your reply', 5]]) {
+      const label = el('label', '', title)
+      const field = el('textarea')
+      field.id = label.htmlFor = id
+      field.rows = lines
+      field.readOnly = id === 'response'
+      response.append(label, field)
+    }
+    response.append(el('button', '', 'Copy reply'))
+    doc.body.append(main, response, el('script', '', '(' + buyerReply.toString() + ')()'))
+    return '<!doctype html>' + doc.documentElement.outerHTML
+  }
+
   function proposal(alternative = null) {
     if (alternative instanceof Event) alternative = null
     if (invalid) return
@@ -1445,8 +1570,13 @@
       paper,
       toggle,
       group(edit, save, copy, print),
+      button('Interactive offer', () => {
+        const options = alternative ? [p, Desk.proposal(deal(), alternative)] : [p]
+        download(offerFile(options), 'text/html;charset=utf-8', 'Proposal.html')
+      }),
+      paragraph('Download a buyer copy with a reply box. It works offline and sends nothing.', 'small'),
       paragraph(
-        'Only the page above is included. Turn off browser headers and footers when printing.',
+        'For PDF, turn off browser headers and footers when printing.',
         'small',
       ),
     )
