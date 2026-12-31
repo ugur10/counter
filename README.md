@@ -4,13 +4,13 @@ A private deal desk for B2B subscriptions. Compare offers, prepare a proposal an
 
 **[Open Counter →](https://counter.welcomingjaguar34.chatgpt.site)**　[Sample proposal](docs/proposal.pdf)　[Offline edition](https://github.com/ugur10/counter/releases/latest)
 
-[![Counter compares a $48,000 request with three alternatives, selects guided onboarding at $52,500 and previews the buyer’s proposal.](docs/demo.gif)](https://counter.welcomingjaguar34.chatgpt.site)
+[![Compare three price floors, add guided onboarding at $52,500 and inspect the cash flow.](docs/demo.gif)](https://counter.welcomingjaguar34.chatgpt.site)
 
 > “Can you do $48,000 and include onboarding?”
 
 Full service brings the margin down to **50%**. Keep the buyer’s budget with self-serve onboarding at **62.5%**, or quote **$52,500** for guided onboarding at **60%**.
 
-**Proposal** puts both options on one branded page. **History** keeps the offers and the decision. **Deals → Results** shows win rate, sales and gross profit by currency.
+**Price floors** shows what each service level costs at your minimum margin. **Proposal** puts both options on one branded page. **History** keeps the offers and the decision. **Deals → Results** shows win rate, sales and gross profit by currency.
 
 <details>
 <summary>Run locally</summary>

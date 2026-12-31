@@ -40,6 +40,7 @@
     body = $('#body')
   let toastTimer,
     invalid = '',
+    floors = false,
     cash = false
   function notify(text) {
     clearTimeout(toastTimer)
@@ -94,7 +95,7 @@
     $('#status').textContent = 'Session only'
   }
   function report(operation, code) {
-    console.error(JSON.stringify({ version: '1.1.0', operation, code }))
+    console.error(JSON.stringify({ version: '1.2.0', operation, code }))
   }
   try {
     persisted = localStorage.getItem(key)
@@ -262,6 +263,7 @@
   })
   pinned.observe($('.headline'))
   function enabled(ok) {
+    $('#ledger').inert = !ok
     $('#invalid').hidden = ok
     $('#ledger').classList.toggle('stale', !ok)
     for (const id of ['proposal', 'compare', 'duplicate', 'history']) $('#' + id).disabled = !ok
@@ -279,7 +281,8 @@
     setRange('floor', o.floor, o.floor + '%')
     for (const [i, b] of [...$('#levels').children].entries())
       b.setAttribute('aria-pressed', i === o.tier)
-    $('#stackView').setAttribute('aria-pressed', !cash)
+    $('#scopeView').setAttribute('aria-pressed', floors)
+    $('#stackView').setAttribute('aria-pressed', !cash && !floors)
     $('#cashView').setAttribute('aria-pressed', cash)
     $('#metric').textContent = cash
       ? 'Contract value · ' + o.years * 12 + ' mo'
@@ -296,9 +299,11 @@
       el('b', m.ok ? 'good' : 'bad', m.ok ? 'Meets floor' : 'Below floor'),
       icon('stack'),
     )
-    $('#layers').hidden = cash
+    $('#floors').hidden = !floors
+    $('#layers').hidden = cash || floors
     $('#timeline').hidden = !cash
-    if (cash) timeline(o, m)
+    if (floors) renderFloors(o)
+    else if (cash) timeline(o, m)
     else {
       const values = [m.credit, Math.max(m.profit, 0), m.setup, o.cost]
       ledgerArt.update(values)
@@ -328,7 +333,7 @@
         b.lastChild.classList.toggle('bad', i === 1 && m.profit < 0)
       })
     }
-    suggestions(o, m)
+    if (!floors) suggestions(o, m)
     $('#print').replaceChildren(...(!invalid ? [quote(Desk.proposal(deal(), o))] : []))
   }
   function suggestions(o, m) {
@@ -531,10 +536,66 @@
       button('See invoice schedule', schedule),
     )
   }
-  function view(showCash) {
+  function renderFloors(o) {
+    const rows = Desk.floors(o)
+    const scale = Math.max(o.list, ...rows.map(r => r.minimum))
+    const pct = amount => (amount * 100 / scale) + '%'
+    const box = $('#floors')
+    box.style.setProperty('--ask', pct(o.price))
+    const matches = rows.filter(r => r.minimum <= o.price)
+    $('#metric').textContent = 'Year one · Current price'
+    $('#profit').textContent = money(o.price)
+    $('#profit').classList.toggle('long', money(o.price).length > 11)
+    $('#badge').textContent = o.floor + '% margin floor'
+    $('#badge').classList.remove('miss')
+    const legend = el('div', 'floor-key')
+    legend.append(el('span', '', 'Minimum price'), el('span', '', 'Current price'))
+    box.replaceChildren(legend)
+    rows.forEach(({minimum, offer}, tier) => {
+      const gap = minimum - o.price
+      const name = Desk.scope[tier]
+      const row = el('div', 'floor-row' + (gap > 0 ? ' short' : ''))
+      const track = el('div', 'floor-track')
+      track.setAttribute('aria-hidden', 'true')
+      track.style.setProperty('--min', pct(minimum))
+      const delta = !offer ? 'Above list' : gap > 0 ? '+' + money(gap) + ' needed'
+        : gap === 0 ? 'At floor' : money(-gap) + ' to spare'
+      const label = el('div', 'floor-label')
+      label.append(el('b', '', name), el('span', '', money(minimum)), el('small', '', delta))
+      const active = offer && tier === o.tier && offer.price === o.price
+      const action = button(!offer ? 'Unavailable' : active ? 'Current' : 'Add option', () => {
+        if (invalid || !offer || active) return
+        if (deal().offers.length >= 12) return full('option')
+        floors = false
+        add(offer)
+        $('#stackView').focus({preventScroll:true})
+      }, 'floor-action')
+      action.disabled = !offer || active || !!invalid
+      if (offer && !active) {
+        const title = 'Add option · ' + name + ' at ' + money(offer.price)
+        action.setAttribute('aria-label', title)
+        action.title = title
+      }
+      row.append(label, track, action)
+      box.append(row)
+    })
+    const fit = matches.at(-1)
+    $('#verdict').textContent = fit ? Desk.scope[fit.offer.tier] + ' fits at ' + money(o.price)
+      : rows.some(r => r.offer) ? 'The price needs to rise' : 'All three floors exceed list'
+    $('#reason').textContent = rows.some(r => r.offer)
+      ? 'Add an option at the current price or its minimum, whichever is higher. Your original offer stays intact.'
+      : 'Review onboarding costs, the service cost or your list price before quoting.'
+    $('#options').replaceChildren(button('Edit costs', editCosts, 'action'), button('Back to breakdown', () => {
+      view(false)
+      $('#stackView').focus({preventScroll:true})
+    }, 'action'))
+  }
+  function view(showCash, showFloors = false) {
+    floors = showFloors
     cash = showCash
     economics()
   }
+  $('#scopeView').onclick = () => view(false, true)
   $('#stackView').onclick = () => view(false)
   $('#cashView').onclick = () => view(true)
   for (const id of ['list', 'cost', 'price']) {
@@ -680,6 +741,7 @@
           book.deals.unshift(d)
           book.current = 0
           cash = false
+          floors = false
         }, 'Deal created')
       },
     )
@@ -759,6 +821,7 @@
           o.delay = +v.delay
           o.recurring = Boolean(+v.recurring)
           cash = true
+          floors = false
         }),
     )
   }
@@ -829,6 +892,7 @@
         if (all) book.current = i
         else d.active = i
         cash = false
+        floors = false
       })
     const remove = (i) => {
       const label = all ? items[i].buyer : items[i].name

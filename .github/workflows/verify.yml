@@ -58,7 +58,7 @@ jobs:
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
           Download **Counter.html** and open it in a modern browser. It works offline.
 
-          Record offers and outcomes in **History**. Review wins, losses and margins in **Deals → Results**. Customize a proposal with your company, brand color and validity date.
+          Use **Price floors** to compare onboarding levels at your minimum margin. Add an alternative without overwriting the original, then review both in **Proposal**.
 
           Deals stay in the current browser profile. Use **Deals → Backups** to move your workspace. Keep backups private.
 

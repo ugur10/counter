@@ -2093,3 +2093,127 @@ footer {
 #decision b {
   margin-right: 6px;
 }
+
+/* Deal desk. Keep the working figures separate from the printed quote. */
+@media screen {
+  :root {
+    --paper: #f8f8f5;
+    --ink: #141c32;
+    --line: #d7dbe2;
+    --accent: #2949eb;
+  }
+  #eyebrow {color: #3852b9}
+  #buyer i {color: #304cce}
+  #proposal {background: #17203e; box-shadow: inset 0 1px #ffffff28, 0 2px 5px #10204617}
+  #proposal:hover {background: #2949eb}
+  #terms .amount, #levels button {box-shadow: 0 2px 3px #111b3906, inset 0 1px 2px #111b3904}
+  #levels button[aria-pressed=true] {
+    background: linear-gradient(150deg,#e0e8ff,#f1f4ff);
+    box-shadow: inset 0 0 0 .5px #2949eb, 0 2px 6px #2648fb14;
+  }
+  #levels button[aria-pressed=true] small {color:#354da7}
+  #ledger {
+    --rule: #bbc9ff30;
+    --muted: #c4ceea;
+    background: radial-gradient(ellipse at 25% 38%,#3849a8 0%,#20357060 34%,transparent 62%),
+      linear-gradient(141deg,#1f305d,#101c41 61%,#111934);
+    border-color:#1a264a;
+    box-shadow: inset 0 1px #ffffff1e,0 16px 38px -22px #0f175177, 0 2px 3px #1820541a;
+    color: #f7f9ff;
+    container-type: inline-size;
+  }
+  #ledger::before {
+    background: repeating-radial-gradient(ellipse 65% 31% at 26% 49%, transparent 0 11px,#a3adff42 11.8px,transparent 12.5px);
+    mask-image: radial-gradient(ellipse 52% 39% at 25% 45%,black,transparent);
+    pointer-events: none;
+  }
+  #ledger:has(#floors:not([hidden]))::before, #ledger:has(#timeline:not([hidden]))::before {display:none}
+  #metric {color: #c7d4fe; line-height: 1.25}
+  #ledger button:focus-visible {outline: 2px solid #ffe196;outline-offset: 2px}
+  #ledger .switch {background:#060e2885;box-shadow:inset 0 0 0 1px #b6cbff21;flex:none}
+  #ledger .switch button {color:#c6d1f2}
+  #ledger .switch button:is(:hover,[aria-pressed=true]) {color:white;background:#3e5282;box-shadow:inset 0 1px #a8c4ff4d,0 2px 4px #060b2444}
+  #scopeView {width:auto; padding-inline: 11px; font-size: 14px; font-weight: 560}
+  #badge {background:#145154;color:#a0ffe5}
+  #badge.miss {background:#553339;color:#ffceab}
+  #layers #art {filter:drop-shadow(0 12px 11px #030b2755)}
+  #keys .key:is(:hover,:focus-visible) {background:#aabbff20}
+  .key span:before {box-shadow:0 0 0 1px #ffffff45}
+  .key b.bad, #timeline .month div:nth-child(3) b {color:#ffab81}
+  #timeline .month div:nth-child(2) b {color:#99bdff}
+  #timeline text {fill:#d0dafa}
+  #timeline path[stroke-dasharray] {stroke:#64769a}
+  #timeline path[stroke="#2748ee"] {stroke:#81abff}
+  #timeline path[stroke="#bd5526"] {stroke:#ff9863}
+  #timeline #hair path {stroke:white}
+  #timeline .month small, #reason {color:#cbd5ef}
+  #options button {background:#ffffff0c;border:1px solid #c3cfff44;color:#fcfcff}
+  #options button:first-child {background:#f4f6ff;color:#142454;border-color:transparent}
+  #options button:hover {background:#d5e2ff;color:#142454}
+  #floors {margin: 22px 0 12px}
+  .floor-key,.floor-label {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .floor-key {color:var(--muted);gap:20px;margin-bottom:4px;font-size:13px}
+  .floor-key span {display:flex;align-items:center;gap:8px}
+  .floor-key span:before {content:'';width:16px;height:6px;background:#90afff;border-radius:3px}
+  .floor-key span+span:before {width:2px;height:14px;background:white}
+  .floor-row {
+    --signal:#87f0d0;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:12px 24px;
+    align-items:center;
+    padding:15px 0 18px;
+  }
+  .floor-row+.floor-row {border-top:1px solid var(--rule)}
+  .floor-row.short {--signal:#ffb188}
+  .floor-label {font-size:16px;gap:4px 10px;overflow-wrap:anywhere}
+  .floor-label b {font-weight:610}
+  .floor-label span {color:#d8e1ff}
+  .floor-label small {margin-left:auto;color:var(--signal);font-size:14px}
+  .floor-action {
+    grid-area:1/2/3/3;
+    width:102px;
+    min-height:38px;
+    border:1px solid #c3cfff44;
+    font-size:14px;
+    background:#d7e0ff10;
+    border-radius:8px;
+  }
+  .floor-action:disabled {opacity:1;color:#bac5e4;background:none;border-color:transparent}
+  .floor-action:enabled:hover {background:#e3ebff;color:#172344}
+  .floor-track {
+    position:relative;
+    height:9px;border-radius:3px;
+    background:linear-gradient(90deg,#7694ff,#9abdff) left center/min(var(--min),var(--ask)) 100% no-repeat,
+      linear-gradient(90deg,transparent min(var(--min),var(--ask)),var(--signal) 0 max(var(--min),var(--ask)),#ffffff1f 0);
+  }
+  .short .floor-track:before {
+    content:'';position:absolute;inset:0 calc(100% - var(--min)) 0 var(--ask);
+    background:repeating-linear-gradient(120deg,transparent 0 3px,#6931128c 3px 5px)
+  }
+  .floor-track:after {content:'';position:absolute;inset:-5px auto -5px var(--ask);width:2px;background:white;box-shadow:0 0 7px #fff7}
+  @container (max-width:465px) {
+    .floor-label small {width:100%}
+    .floor-row {gap:10px 14px}
+    .floor-action {width:88px;font-size:13px}
+    .floor-label {font-size:15px}
+    .floor-label small {font-size:13px}
+    #ledger .topline {gap:8px}
+    #metric {font-size:10px}
+    #scopeView {font-size:13px;padding-inline:7px}
+    #ledger .switch button:not(#scopeView) {width:31px}
+    #ledger .headline {margin-top:7px}
+  }
+  @container (max-width:282px) {
+    #ledger .topline {flex-wrap:wrap-reverse}
+    #metric {width:100%}
+    .floor-key {gap:9px;font-size:12px}
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  #floors:not([hidden]),#layers:not([hidden]),#timeline:not([hidden]) {animation:reveal-pane .32s ease-out}
+  #ledger .switch button,.floor-action,#levels button {transition:background-color .2s,color .2s,box-shadow .2s}
+  .floor-track {animation:floor-in .55s cubic-bezier(.2,.75,.24,1)}
+  @keyframes reveal-pane {from {opacity:0;translate:0 6px}}
+  @keyframes floor-in {from {clip-path:inset(-6px 100% -6px 0)} to {clip-path:inset(-6px -3px -6px 0)}}
+}
