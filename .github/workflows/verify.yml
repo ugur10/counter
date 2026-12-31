@@ -1,0 +1,38 @@
+name: Verify
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check the server and deal calculations
+        run: |
+          go vet ./...
+          go test ./...
+          node --test tests/model.test.cjs
+      - name: Build the offline edition
+        run: go run . -out Counter.html
+      - name: Set up Chromium and PDF inspection
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y poppler-utils
+      - name: Test the offline deal and the buyer proposal
+        run: node tests/browser.cjs Counter.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Counter
+          path: Counter.html
+          if-no-files-found: error
