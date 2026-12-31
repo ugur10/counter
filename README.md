@@ -12,7 +12,7 @@ Full service brings the margin down to **50%**. Keep the buyer’s budget with s
 
 **Compare terms** shows how much more a recurring discount costs over 12, 24 or 36 months. Preview either path before saving it as a separate offer.
 
-**Price floors** shows what each service level costs at your minimum margin. **Proposal** puts both options on one branded page. **History** keeps the offers and the decision. **Deals → Results** shows win rate, sales and gross profit by currency.
+**Price floors** shows what each service level costs at your minimum margin. **Proposal → Interactive offer** downloads a page where buyers can choose an option and draft a reply. Nothing is sent automatically. **History** keeps the offers and the decision. **Deals → Results** shows win rate, sales and gross profit by currency.
 
 <details>
 <summary>Run locally</summary>
