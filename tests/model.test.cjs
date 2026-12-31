@@ -123,3 +123,67 @@ test('a viable offer never suggests reducing service for the same price', () => 
   const guided = options(ask)[1]
   assert.deepEqual(options(guided), [])
 })
+
+const desk = require('../web/model.js')
+const event = (deal, kind, factor = 'Price') =>
+  desk.record(deal, kind, factor, 'Internal detail', '2026-10-01T12:30:00.000Z')
+test('A record preserves quoted terms as the draft changes and survives a backup', () => {
+  const item = sample()
+  event(item, 'Buyer request')
+  item.offers[0].costs[2] = 500
+  item.offers[0].price = 5000000
+  event(item, 'Offer sent')
+  item.brand = 'Plum'
+  item.validUntil = '2027-01-05'
+  const book = { version: 1, current: 0, deals: [item] }
+  const copy = parseBook(JSON.stringify(book)).deals[0]
+  assert.equal(copy.rounds[0].offer.costs[2], 600000)
+  assert.equal(copy.rounds[0].offer.price, 4800000)
+  assert.equal(copy.rounds[1].offer.price, 5000000)
+  const publicData = proposal(copy, copy.offers[0])
+  assert.equal(publicData.brand, 'Plum')
+  assert.doesNotMatch(JSON.stringify(publicData), /Internal detail|rounds|factor/)
+  for (const invalid of [
+    { brand: 'unknown' },
+    { validUntil: '2027-02-30' },
+    { rounds: null },
+    { rounds: [{ ...copy.rounds[0], offer: {} }] },
+    { rounds: [{ ...copy.rounds[0], kind: 'Won', at: 'bad' }] },
+  ]) {
+    assert.throws(() => parseBook(JSON.stringify({ ...book, deals: [{ ...item, ...invalid }] })))
+  }
+})
+test('Only final outcomes count, using the booked economics in each currency', () => {
+  const a = sample(),
+    b = sample(),
+    c = blankDeal('C', 'EUR')
+  event(a, 'Won')
+  a.offers[0].price = 2
+  event(b, 'Lost')
+  event(c, 'Won')
+  const deals = [a, b, c, sample()]
+  const usd = desk.results(deals, 'USD')
+  assert.deepEqual([usd.won, usd.lost, usd.revenue, usd.profit], [1, 1, 4800000, 2400000])
+  assert.deepEqual(usd.factors.Price, { won: 1, lost: 1 })
+  assert.equal(desk.results(deals, 'EUR').revenue, 1000000)
+  assert.throws(() => event(a, 'Won'))
+  event(a, 'Reopened')
+  assert.equal(desk.results(deals, 'USD').revenue, 0)
+  event(a, 'Lost', 'Onboarding')
+  assert.equal(desk.results(deals, 'USD').lost, 2)
+  assert.equal(desk.results(deals, 'USD').factors.Onboarding.lost, 1)
+})
+test('Results CSV uses signed terms, with price movement only from the first seller quote', () => {
+  const item = sample()
+  event(item, 'Buyer request')
+  item.offers[0].price = 5600000
+  event(item, 'Offer sent')
+  item.offers[0].price = 5250000
+  item.offers[0].tier = 1
+  event(item, 'Won', 'Onboarding')
+  const csv = desk.resultsCSV([item, sample()], 'USD')
+  assert.match(csv, /Won,Onboarding,Guided,52500.00,-3500.00,31500.00/)
+  assert.doesNotMatch(csv, /Internal detail|Northstar/)
+  assert.equal(csv.trim().split('\n').length, 2)
+  assert.equal(desk.resultsCSV([item], 'EUR').trim().split('\n').length, 1)
+})

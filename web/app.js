@@ -94,7 +94,7 @@
     $('#status').textContent = 'Session only'
   }
   function report(operation, code) {
-    console.error(JSON.stringify({ version: '1.0.0', operation, code }))
+    console.error(JSON.stringify({ version: '1.1.0', operation, code }))
   }
   try {
     persisted = localStorage.getItem(key)
@@ -188,6 +188,16 @@
     $('#buyer').textContent = d.buyer
     if (d.buyer === 'Northstar Co.') $('#buyer').replaceChildren('Northstar ', el('i', '', 'Co.'))
     $('#eyebrow').textContent = d.product + '  /  ' + d.currency
+    const decision = Desk.outcome(d)
+    $('#history-label').textContent = 'History'
+    $('#decision').hidden = !decision
+    if (decision)
+      $('#decision').replaceChildren(
+        el('b', '', decision.kind + ' · ' + money(decision.offer.price)),
+        ' Draft edits leave this outcome unchanged. ',
+        button('Review record', journal, 'link'),
+      )
+    $('#history').classList.toggle('decided', !!Desk.outcome(d))
     $('#version').textContent = o.name
     $('#billtext').textContent = activity(o) + (o.delay ? ' · ' + payment(o) : '')
     $('#back').disabled = !history.length
@@ -254,7 +264,7 @@
   function enabled(ok) {
     $('#invalid').hidden = ok
     $('#ledger').classList.toggle('stale', !ok)
-    for (const id of ['proposal', 'compare', 'duplicate']) $('#' + id).disabled = !ok
+    for (const id of ['proposal', 'compare', 'duplicate', 'history']) $('#' + id).disabled = !ok
     if (!ok) {
       $('#print').replaceChildren()
       $('#invalid').textContent = invalid
@@ -664,6 +674,7 @@
         const d = Desk.blankDeal(v.buyer, v.currency)
         d.product = v.product
         d.seller = deal().seller
+        d.brand = deal().brand || Desk.brands[0]
         Object.assign(d.offers[0], { list, price: list, cost })
         change(() => {
           book.deals.unshift(d)
@@ -687,6 +698,8 @@
       'Save details',
       (v) => {
         if (!v.buyer || !v.product) return 'Enter a buyer and product.'
+        if (d.rounds?.length && v.currency !== d.currency)
+          return 'Recorded terms use ' + d.currency + '. Start a new deal for a different currency.'
         change(() => Object.assign(d, v), 'Deal updated')
       },
     )
@@ -858,10 +871,13 @@
         el(
           'small',
           '',
-          money(o.price, all ? x.currency : d.currency) +
+          money(
+            all && Desk.outcome(x) ? Desk.outcome(x).offer.price : o.price,
+            all ? x.currency : d.currency,
+          ) +
             ' · ' +
             (all
-              ? x.currency + ' · ' + x.product
+              ? x.currency + ' · ' + (Desk.outcome(x)?.kind || 'Open') + ' · ' + x.product
               : labelTier(o) + ' · ' + marginLabel(Desk.measure(o), o)),
         ),
       )
@@ -876,7 +892,12 @@
       list.append(entry)
     })
     const extra = all ? button('Backups', storage) : button('Compare', compare)
-    show(heading, '', list, group(extra, create))
+    show(
+      heading,
+      '',
+      list,
+      group(extra, ...(all ? [button('Results', () => results(d.currency))] : []), create),
+    )
   }
   function storage() {
     const file = el('input')
@@ -889,7 +910,7 @@
       const source = file.files[0]
       if (!source) return
       try {
-        if (source.size > 4000000) throw Error('size')
+        if (source.size > 16000000) throw Error('size')
         const other = Desk.parseBook(await source.text())
         if (book.deals.length + other.deals.length > 100) throw Error('limit')
         if (!modal.open || !file.isConnected) return
@@ -920,7 +941,7 @@
         error.textContent =
           e.message === 'limit'
             ? 'Import would exceed 100 deals.'
-            : 'Choose a valid Counter JSON backup up to 4 MB.'
+            : 'Choose a valid Counter JSON backup up to 16 MB.'
       }
     }
     show(
@@ -1061,8 +1082,8 @@
   }
   function quote(p) {
     const paper = el('article', 'quote' + (isDense(p) ? ' dense' : ''))
-    const tag = el('div', 'tag', p.seller || 'Commercial proposal')
-    tag.append(icon('mark'))
+    const tag = letterhead(p)
+    paper.dataset.brand = p.brand
     const { rows, total, renewal } = terms(p)
     const sum = el('div', 'total', total[0])
     sum.append(el('b', '', total[1]))
@@ -1093,8 +1114,8 @@
       ].map(([label, k]) => [label, money(p[k], p.currency), money(q[k], q.currency)]),
     ]
     const paper = el('article', 'quote twin' + (isDense(p) ? ' dense' : ''))
-    const tag = el('div', 'tag', p.seller || 'Commercial proposal')
-    tag.append(icon('mark'))
+    const tag = letterhead(p)
+    paper.dataset.brand = p.brand
     const name = el('h3', '', p.buyer)
     const table = el('table')
     for (const [i, row] of [['In ' + p.currency, 'Option A', 'Option B'], ...rows].entries()) {
@@ -1190,6 +1211,7 @@
       text = dual.text
       paper = dual.paper
     }
+    if (p.validUntil) text += '\nValid through ' + p.validUntil
     $('#print').replaceChildren(paper.cloneNode(true))
     const toggle = alternative
       ? button('Remove option B', () => proposal(), 'link')
@@ -1207,11 +1229,14 @@
         field.select()
       }
     })
-    const edit = button('Customize', () =>
+    const edit = button('Customize', () => {
+      const date = field('validUntil', 'Valid through', deal().validUntil || '', 10)
+      date.lastChild.type = 'date'
       editor(
         'Proposal details',
         [
           field('seller', 'Your company', deal().seller, 60),
+          fields(field('brand', 'Brand color', p.brand, 0, Desk.brands), date),
           field('message', 'Buyer-facing note · Applies to every option', deal().message, 220),
           paragraph(
             'Only enter information you want the buyer to see. Private notes stay in Deal details.',
@@ -1220,14 +1245,16 @@
         ],
         'Preview changes',
         (v) => {
+          if (v.validUntil && !Desk.validDate(v.validUntil, true))
+            return 'Choose a valid expiration date.'
           remember()
           Object.assign(deal(), v)
           persist()
           render()
           proposal(alternative)
         },
-      ),
-    )
+      )
+    })
     const save = button('Save text', () => download(text, 'text/plain', 'proposal.txt'))
     const print = button('Print / PDF', () => window.print(), 'btn primary')
     show(
@@ -1241,6 +1268,189 @@
         'small',
       ),
     )
+  }
+  function logRound(reopen = false) {
+    const d = deal(),
+      offer = current(),
+      m = Desk.measure(offer)
+    const kind = field(
+      'kind',
+      'Record as',
+      reopen ? 'Reopened' : 'Offer sent',
+      0,
+      reopen ? ['Reopened'] : Desk.kinds.slice(0, 4),
+    )
+    const factor = field('factor', 'Main factor', 'Other', 0, Desk.factors)
+    const summary = dl([
+      ['Option', offer.name],
+      ['Year one', money(offer.price) + ' · ' + d.currency],
+      ['Gross margin', marginLabel(m, offer)],
+      ['Onboarding', labelTier(offer)],
+      ['Contract', activity(offer) + ' · ' + payment(offer)],
+    ])
+    editor(
+      reopen ? 'Reopen deal' : 'Record a round',
+      [
+        ...(reopen
+          ? [paragraph('This removes the outcome from Results and keeps the full history.')]
+          : [summary]),
+        ...(reopen ? [kind] : [fields(kind, factor)]),
+        field('note', 'Private note', '', 400),
+        paragraph('Records stay in your workspace. Nothing is sent to the buyer.', 'small'),
+      ],
+      reopen ? 'Reopen' : 'Save round',
+      (v) => {
+        remember()
+        Desk.record(d, v.kind, v.factor || 'Other', v.note)
+        persist()
+        render()
+        journal()
+      },
+    )
+  }
+
+  function journal() {
+    const d = deal(),
+      rounds = d.rounds || [],
+      final = Desk.outcome(d)
+    const heading = el('div', 'round-summary')
+    const o = final?.offer || current()
+    const m = Desk.measure(o)
+    heading.append(
+      el('div', 'kicker', d.buyer + ' · ' + (final?.kind || 'Draft') + ' · ' + d.currency),
+      el('strong', '', money(o.price)),
+      el('span', '', marginLabel(m, o) + ' gross margin'),
+    )
+    const actions = group(button('Results', () => results(d.currency)))
+    if (rounds.length < Desk.maxRounds)
+      actions.append(
+        button(final ? 'Reopen deal' : 'Record round', () => logRound(!!final), 'btn primary'),
+      )
+    else actions.append(paragraph('History full. Start a new deal to continue.', 'small'))
+    const list = el('div', 'rounds')
+    if (!rounds.length)
+      list.append(
+        paragraph(
+          'Record a request, a quote or the final decision. Each round keeps its own copy of the terms.',
+          'small',
+        ),
+      )
+    const max = Math.max(...rounds.map((r) => r.offer.price), 1)
+    rounds.forEach((r, i) => {
+      const offer = r.offer,
+        m = Desk.measure(offer)
+      const entry = el('details', 'round')
+      const top = el('summary')
+      const date = new Date(r.at).toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      })
+      const bar = el('span', 'track')
+      bar.style.setProperty('--length', (100 * offer.price) / max + '%')
+      bar.dataset.kind = r.kind
+      top.append(
+        el('b', '', r.kind),
+        el('b', '', money(offer.price)),
+        bar,
+        el('small', '', date),
+        el('small', '', marginLabel(m, offer) + ' margin'),
+      )
+      const diff = offer.price - (rounds[i - 1]?.offer.price || offer.price)
+      entry.append(
+        top,
+        dl([
+          ['Option', offer.name],
+          ...(i ? [['Change from prior round', (diff > 0 ? '+' : '') + money(diff)]] : []),
+          ['Discount', money(m.credit)],
+          ['Year-one profit', money(m.profit)],
+          ['Onboarding', labelTier(offer)],
+          ['Contract', activity(offer) + ' · ' + payment(offer)],
+          ['Total value', money(m.value)],
+          ['Main factor', r.factor],
+        ]),
+      )
+      if (r.note) entry.append(paragraph(r.note, 'private-note'))
+      entry.append(button('Use as new option', () => add(offer), 'link'))
+      list.prepend(entry)
+    })
+    show('Deal history', 'journal', heading, actions, list)
+  }
+
+  function results(currency) {
+    const s = Desk.results(book.deals, currency),
+      count = s.won + s.lost
+    const picker = field('reportCurrency', 'Currency', currency, 0, [
+      ...new Set(book.deals.map((d) => d.currency)),
+    ])
+    picker.lastChild.onchange = (e) => results(e.target.value)
+    const panel = el('div', 'round-summary')
+    panel.append(
+      el('div', 'kicker', 'Win rate · ' + currency),
+      el('strong', '', count ? rate((100 * s.won) / count) : '—'),
+      el('span', '', s.won + ' won · ' + s.lost + ' lost'),
+    )
+    const summary = dl([
+      ['Year-one sales won', money(s.revenue, currency)],
+      ['Gross profit', money(s.profit, currency)],
+      ['Blended gross margin', s.revenue ? rate((100 * s.profit) / s.revenue) : '—'],
+    ])
+    const stats = el('div', 'rounds')
+    for (const [factor, v] of Object.entries(s.factors)) {
+      const line = el('div', 'factor')
+      const bar = el('span', 'track')
+      bar.style.setProperty('--length', (100 * v.won) / (v.won + v.lost) + '%')
+      line.append(el('b', '', factor), el('span', '', v.won + ' won · ' + v.lost + ' lost'), bar)
+      stats.append(line)
+    }
+    const note = count
+      ? 'Grouped by the factor you recorded at close. Small samples can mislead. Only the latest outcome counts for each deal, including imported copies.'
+      : 'Record a won or lost round in Deal history to see outcomes here.'
+    const csv = button(
+      'Export results CSV',
+      () =>
+        download(
+          Desk.resultsCSV(book.deals, currency),
+          'text/csv;charset=utf-8',
+          'counter-private-' + currency + '.csv',
+        ),
+      'btn primary',
+    )
+    csv.disabled = !count
+    show(
+      'Results',
+      'journal',
+      picker,
+      panel,
+      summary,
+      el('div', 'kicker', 'Decisions by factor'),
+      stats,
+      paragraph(note, 'small'),
+      group(button('Deal history', journal), csv),
+      paragraph(
+        'Private export includes prices and profit. Buyer names and notes are omitted.',
+        'small',
+      ),
+    )
+  }
+
+  function letterhead(p) {
+    const tag = el('div', 'tag')
+    const title = el('b', '', p.seller || 'Commercial proposal')
+    if (p.seller) {
+      const initials = p.seller
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((word) => Array.from(word)[0])
+        .join('')
+        .toUpperCase()
+      title.prepend(el('span', 'monogram', initials))
+    } else title.prepend(icon('mark'))
+    tag.append(title)
+    if (p.validUntil) tag.append(el('small', '', 'Valid through ' + p.validUntil))
+    return tag
   }
   function guide() {
     show(
@@ -1258,6 +1468,7 @@
       dl([
         ['New option', 'N'],
         ['Compare', 'C'],
+        ['Deal history', 'H'],
         ['Buyer preview', 'P'],
         ['Undo', 'Ctrl or ⌘ Z'],
         ['Close', 'Esc'],
@@ -1265,6 +1476,7 @@
       button('Backups and privacy', storage),
     )
   }
+  $('#history').onclick = journal
   $('#deals').onclick = () => library(true)
   $('#versions').onclick = () => library(false)
   $('#new').onclick = newDeal
@@ -1279,6 +1491,7 @@
   window.addEventListener('keydown', (e) => {
     if (
       modal.open ||
+      location.hash === '#tour' ||
       e.target.matches('input,select,textarea,[contenteditable]') ||
       e.altKey ||
       e.repeat
@@ -1291,11 +1504,62 @@
       }
       return
     }
-    const action = { n: duplicate, c: compare, p: proposal }[e.key.toLowerCase()]
+    const action = { n: duplicate, c: compare, p: proposal, h: journal }[e.key.toLowerCase()]
     if (action && !invalid) {
       e.preventDefault()
       action()
     }
   })
-  render()
+  // The tour uses a separate example. Never update the visitor's saved offer.
+  function tour() {
+    const ask = Desk.sample().offers[0]
+    const choices = [ask, ...Desk.options(ask).filter((o) => o.tier !== ask.tier)]
+    const labels = ['Full service', 'Guided', 'Self-serve']
+    const tips = [
+      'Full service falls 10 points short of the margin floor.',
+      'Ask for $4,500 more and guide their team through setup.',
+      'Hold the budget and give the buyer ownership of setup.',
+    ]
+    const controls = $('#choices')
+    function pick(index) {
+      const offer = choices[index],
+        m = Desk.measure(offer)
+      ledgerArt.update([m.credit, m.profit, m.setup, offer.cost])
+      $('#tour-metrics').replaceChildren(
+        el('small', '', 'Gross margin'),
+        el('strong', '', rate(m.margin)),
+        el('small', '', 'Year-one profit'),
+        el('b', '', money(m.profit, 'USD')),
+      )
+      $('#tour-tip').textContent = tips[index]
+      Array.from(controls.children).forEach((b, i) => b.setAttribute('aria-pressed', i === index))
+    }
+    controls.replaceChildren(
+      ...choices.map((o, i) => {
+        const b = button('', () => pick(i), 'choice')
+        b.append(el('span', '', labels[i]), el('b', '', money(o.price, 'USD')))
+        return b
+      }),
+    )
+    ledgerArt.highlight(-1)
+    pick(0)
+  }
+  function route() {
+    const active = location.hash === '#tour'
+    document.body.classList.toggle('touring', active)
+    $('#tour').hidden = !active
+    if (active) {
+      close()
+      $('#sculpture').append($('#art'))
+      tour()
+      document.title = 'Counter — Subscription negotiations'
+    } else {
+      $('#layers').prepend($('#art'))
+      document.title = 'Counter — Deal desk'
+      render()
+    }
+    window.scrollTo(0, 0)
+  }
+  window.addEventListener('hashchange', route)
+  route()
 })()

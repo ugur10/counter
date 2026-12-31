@@ -21,6 +21,7 @@
  <symbol id="edit" viewBox="0 0 24 24"><path d="M4 16 16 4q1-1 2 0l2 2q1 1 0 2L8 20l-5 1ZM13.5 6.5l4 4"/></symbol>
  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
  <symbol id="split" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></symbol>
+ <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
  <symbol id="undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M4 9h10a6 6 0 0 1 0 12h-2"/></symbol>
  <symbol id="saved" viewBox="0 0 24 24"><path d="M7 19h10a5 5 0 0 0 1-10A7 7 0 0 0 4 10a5 5 0 0 0 3 9Z"/><path d="m9 13 2 2 4-4"/></symbol>
  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM4 10h16"/></symbol>
@@ -31,6 +32,36 @@
  <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
  <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
 </defs></svg>
+<section id="tour" hidden aria-labelledby="pitch">
+ <nav class="wrap">
+   <div class="brand"><svg><use href="#mark"/></svg>Counter</div>
+   <a class="btn primary" href="#desk">Open deal desk <svg><use href="#right"/></svg></a>
+ </nav>
+ <div class="wrap showcase">
+  <div class="pitch">
+   <div class="kicker">Subscription sales &nbsp; / &nbsp; Deal desk</div>
+   <h1 id="pitch">Know what<br>you can <i>give.</i></h1>
+   <p>See what a discount costs, trade price for scope and leave the call with a proposal you can stand behind.</p>
+   <a class="btn primary" href="#desk">Try Counter <svg><use href="#right"/></svg></a>
+   <span class="small">No account. Works offline.</span>
+  </div>
+  <div class="experiment">
+   <div class="row"><b>“Can we do $48,000?”</b><span class="kicker">60% floor</span></div>
+   <div class="stage">
+     <div id="sculpture"></div>
+     <div id="tour-metrics" aria-live="polite"></div>
+   </div>
+   <div id="choices" role="group" aria-label="Try a counteroffer"></div>
+   <p id="tour-tip"></p>
+  </div>
+ </div>
+ <div class="wrap stories">
+   <article><span>01</span><h2>Test the terms</h2><p>Compare annual and monthly billing. See how much cash you need before the first payment lands.</p></article>
+   <article><span>02</span><h2>Send a clear choice</h2><p>Print two options on one branded page. Your internal costs, margin and notes stay out of the proposal.</p></article>
+   <article><span>03</span><h2>Keep the record</h2><p>Log each round, then review wins and losses by currency and the factor you recorded at close.</p></article>
+ </div>
+ <div class="wrap tour-end">Saved in this browser. Export a private backup before moving devices.</div>
+</section>
 <header><nav class="wrap">
  <div class="group"><div class="brand"><svg><use href="#mark"/></svg>Counter</div>
  <button id="deals" class="plain"><svg><use href="#folder"/></svg> Deals <svg><use href="#down"/></svg></button></div>
@@ -44,8 +75,9 @@
  <div class="mast">
   <div><div class="kicker" id="eyebrow"></div>
   <h1><span id="buyer"></span><button class="icon" id="details" title="Edit deal and private notes" aria-label="Edit deal and private notes"><svg><use href="#edit"/></svg></button></h1></div>
-  <div class="group"><button class="btn" id="compare"><svg><use href="#split"/></svg>Compare</button><button class="btn primary" id="proposal"><svg><use href="#document"/></svg>Proposal</button></div>
+  <div class="group"><button class="btn" id="history" aria-label="Deal history"><svg><use href="#clock"/></svg><span id="history-label">History</span></button><button class="btn" id="compare"><svg><use href="#split"/></svg>Compare</button><button class="btn primary" id="proposal"><svg><use href="#document"/></svg>Proposal</button></div>
  </div>
+ <p id="decision" hidden></p>
  <button id="ribbon" hidden></button><div class="workspace">
   <section aria-label="Edit terms" id="terms">
    <div class="row picker"><button id="versions" aria-label="Switch or manage offers"><span id="version"></span><svg><use href="#down"/></svg></button>
@@ -80,7 +112,7 @@
   </section>
  </div>
 </main>
-<footer class="wrap"><span><svg><use href="#lock"/></svg> Private to this browser</span><button id="guide">Calculations &amp; shortcuts</button></footer>
+<footer class="wrap"><span><svg><use href="#lock"/></svg> Private to this browser</span><a href="#tour" class="tour-link">Product tour</a><button id="guide">Calculations &amp; shortcuts</button></footer>
 <dialog id="dialog" aria-labelledby="title"><div class="row modalhead"><h2 id="title"></h2><button class="icon" aria-label="Close" id="dismiss"><svg><use href="#close"/></svg></button></div><div id="body"></div></dialog>
 <div id="toast" role="status"></div><div id="print"></div>
 <script>/*model*/</script><script>/*art*/</script><script>/*app*/</script>

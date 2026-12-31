@@ -58,7 +58,7 @@ jobs:
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
           Download **Counter.html** and open it in a modern browser. It works offline.
 
-          Select **Compare options** to see how onboarding changes the price. Switch to cash flow to check payment timing, then print a one- or two-option proposal.
+          Record offers and outcomes in **History**. Review wins, losses and margins in **Deals → Results**. Customize a proposal with your company, brand color and validity date.
 
           Deals stay in the current browser profile. Use **Deals → Backups** to move your workspace. Keep backups private.
 
