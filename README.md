@@ -10,6 +10,8 @@ A private deal desk for B2B subscriptions. Compare offers, prepare a proposal an
 
 Full service brings the margin down to **50%**. Keep the buyer’s budget with self-serve onboarding at **62.5%**, or quote **$52,500** for guided onboarding at **60%**.
 
+**Compare terms** shows how much more a recurring discount costs over 12, 24 or 36 months. Preview either path before saving it as a separate offer.
+
 **Price floors** shows what each service level costs at your minimum margin. **Proposal** puts both options on one branded page. **History** keeps the offers and the decision. **Deals → Results** shows win rate, sales and gross profit by currency.
 
 <details>
