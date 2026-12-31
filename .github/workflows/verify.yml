@@ -36,3 +36,34 @@ jobs:
           name: Counter
           path: Counter.html
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.repository == 'ugur10/counter'
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Counter
+      - name: Publish the tested file and example proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          Download **Counter.html** and open it in a modern browser. It works offline.
+
+          Select **Compare options** to see how onboarding changes the price. Switch to cash flow to check payment timing, then print a one- or two-option proposal.
+
+          Deals stay in the current browser profile. Use **Deals → Backups** to move your workspace. Keep backups private.
+
+          [Open the live demo](https://counter.welcomingjaguar34.chatgpt.site)
+          NOTES
+          gh release create "$GITHUB_REF_NAME" Counter.html docs/proposal.pdf \
+            --verify-tag --title "Counter $GITHUB_REF_NAME · A private deal desk" \
+            --notes-file "$RUNNER_TEMP/notes.md"
