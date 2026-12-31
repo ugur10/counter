@@ -259,6 +259,15 @@ const Desk = (() => {
       periods,
     }
   }
+  // Compare every service level, including scopes that would exceed list.
+  function floors(o) {
+    return scope.map((name, tier) => {
+      const min = Math.max(1, minimum(o.cost + o.costs[tier], o.floor))
+      const price = Math.max(min, o.price)
+      const offer = price <= o.list ? { ...o, name, tier, price, costs: [...o.costs] } : null
+      return { minimum: min, offer }
+    })
+  }
   function options(o) {
     const result = []
     // Don't offer less service for the same price on an already viable deal.
@@ -315,6 +324,7 @@ const Desk = (() => {
     minimum,
     measure,
     options,
+    floors,
     proposal,
   }
 })()

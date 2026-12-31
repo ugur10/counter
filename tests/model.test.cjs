@@ -187,3 +187,16 @@ test('Results CSV uses signed terms, with price movement only from the first sel
   assert.equal(csv.trim().split('\n').length, 2)
   assert.equal(desk.resultsCSV([item], 'EUR').trim().split('\n').length, 1)
 })
+
+test('compare every onboarding floor, including impossible and zero cost scopes', () => {
+  const { floors } = require('../web/model.js')
+  const baseline = structuredClone(ask)
+  const rows = floors(ask)
+  assert.deepEqual(rows.map(r => r.minimum), [4500000, 5250000, 6000000])
+  assert.deepEqual(rows.map(r => r.offer.price), [4800000, 5250000, 6000000])
+  rows.forEach(r => assert.ok(measure(r.offer).ok))
+  rows[0].offer.costs[0] = 99
+  assert.deepEqual(ask, baseline)
+  assert.equal(floors({ ...ask, floor: 95 })[2].offer, null)
+  assert.equal(floors({ ...ask, cost: 0 })[0].minimum, 1)
+})

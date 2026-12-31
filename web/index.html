@@ -100,12 +100,13 @@
   </section>
   <section id="ledger" aria-label="Live economics">
    <div class="row topline"><div class="kicker" id="metric">Gross profit · Year one</div>
-   <div class="switch"><button id="stackView" aria-pressed="true" aria-label="Breakdown" title="Breakdown"><svg><use href="#stack"/></svg></button><button id="cashView" aria-pressed="false" aria-label="Cash flow" title="Cash flow"><svg><use href="#chart"/></svg></button></div></div>
+   <div class="switch" role="group" aria-label="Offer analysis"><button id="stackView" aria-pressed="true" aria-label="Breakdown" title="Breakdown"><svg><use href="#stack"/></svg></button><button id="cashView" aria-pressed="false" aria-label="Cash flow" title="Cash flow"><svg><use href="#chart"/></svg></button><button id="scopeView" aria-pressed="false">Price floors</button></div></div>
    <div class="headline"><h2 id="profit"></h2><span id="badge"></span></div>
    <div id="visual">
     <div id="layers"><svg id="art" viewBox="0 0 340 330" aria-hidden="true"></svg>
     <div id="keys"></div></div>
     <div id="timeline" hidden></div>
+    <div id="floors" hidden></div>
    </div>
    <div id="insight"><div aria-live="polite" aria-atomic="true"><h3 id="verdict"></h3><p id="reason"></p></div>
    <div id="options"></div></div>
