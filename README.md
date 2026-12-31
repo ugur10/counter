@@ -33,3 +33,5 @@ Your deals stay in this browser profile. Export a private backup before clearing
 [How the numbers work](docs/model.md) · [Development and testing](docs/development.md)
 
 </details>
+
+[FSL-1.1-MIT](LICENSE.md) · Each version becomes available under MIT two years after its release. The bundled fonts keep their [own licenses](web/fonts/).
