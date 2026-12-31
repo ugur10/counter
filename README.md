@@ -1,6 +1,6 @@
 # <img src="docs/mark.svg" width="34" height="34" align="center" alt=""> Counter
 
-A private deal desk for negotiating B2B subscriptions.
+A private deal desk for B2B subscriptions. Compare offers, prepare a proposal and track the outcome.
 
 **[Open Counter →](https://counter.welcomingjaguar34.chatgpt.site)**　[Sample proposal](docs/proposal.pdf)　[Offline edition](https://github.com/ugur10/counter/releases/latest)
 
@@ -10,7 +10,7 @@ A private deal desk for negotiating B2B subscriptions.
 
 Full service brings the margin down to **50%**. Keep the buyer’s budget with self-serve onboarding at **62.5%**, or quote **$52,500** for guided onboarding at **60%**.
 
-Try both. Check when the cash arrives. Put the two choices on one page for the buyer.
+**Proposal** puts both options on one branded page. **History** keeps the offers and the decision. **Deals → Results** shows win rate, sales and gross profit by currency.
 
 <details>
 <summary>Run locally</summary>
